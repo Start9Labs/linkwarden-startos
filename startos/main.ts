@@ -35,7 +35,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'db',
+      volume: sdk.volumes.db,
       subpath: null,
       mountpoint: '/var/lib/postgresql',
       readonly: false,
@@ -46,7 +46,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'meilisearch' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'search',
+      volume: sdk.volumes.search,
       subpath: null,
       mountpoint: '/meili_data',
       readonly: false,
@@ -57,7 +57,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'linkwarden' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: null,
       mountpoint: '/data/data',
       readonly: false,
@@ -81,17 +81,20 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         ready: {
           display: null,
-          fn: async () => {
-            const r = await pgSub.exec([
-              'pg_isready',
-              '-q',
-              '-h',
-              '127.0.0.1',
-              '-U',
-              'postgres',
-              '-d',
-              'postgres',
-            ])
+          fn: async (signal) => {
+            const r = await pgSub.exec(
+              [
+                'pg_isready',
+                '-q',
+                '-h',
+                '127.0.0.1',
+                '-U',
+                'postgres',
+                '-d',
+                'postgres',
+              ],
+              { abort: signal },
+            )
             return r.exitCode === 0
               ? { result: 'success', message: i18n('PostgreSQL is ready') }
               : { result: 'loading', message: i18n('Waiting for PostgreSQL') }
@@ -139,11 +142,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
         ready: {
           display: i18n('Web Interface'),
           gracePeriod: 60_000,
-          fn: () =>
+          fn: (signal) =>
             sdk.healthCheck.checkWebUrl(
               effects,
               `http://127.0.0.1:${uiPort}/`,
               {
+                signal,
                 successMessage: i18n('The web interface is ready'),
                 errorMessage: i18n('The web interface is not ready'),
               },
