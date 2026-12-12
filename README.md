@@ -101,7 +101,7 @@ lock the service out of its own data.
 Everything the application reads is delivered as an environment variable
 assembled from those keys — `DATABASE_URL`, `MEILI_HOST`, `MEILI_MASTER_KEY`,
 `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and the `NEXT_PUBLIC_*` flags. Linkwarden
-keeps its own settings in its database, and the package never writes there. The
+keeps its own settings in its database. The
 one variable worth understanding is `NEXT_PUBLIC_DISABLE_REGISTRATION`: the
 name is a Next.js build-time convention, but the signup API reads it from the
 process environment on each request, so toggling it takes effect on the server
@@ -245,10 +245,9 @@ one to look at, since the application starts only once both report ready.
 
 Mixed, because one of the three volumes is a live database.
 
-- **`db` is dumped, not copied.** `sdk.Backups.withPgDump` runs `pg_dump`
-  against the cluster and captures the dump; the cluster's files are never in
-  the backup. A restore reconstructs the database by starting Postgres and
-  replaying it.
+- **`db` is dumped, not copied.** `sdk.Backups.withPgDump` saves a logical
+  dump. On restore, the Postgres image initializes a new cluster and imports
+  the dump into its default `postgres` database.
 - **`main` is synced.** Archives, uploads, and `store.json`, copied
   incrementally by rsync.
 - **`search` is left out.** The MeiliSearch index is derived from the database
@@ -257,16 +256,11 @@ Mixed, because one of the three volumes is a live database.
   `indexVersion` is unset or stale. The worker then rebuilds the index, and
   search is incomplete until that finishes.
 
-The database password needed for the dump is read lazily, so on restore it comes
-from the `store.json` that has just been restored rather than from a default.
+Restore uses the database password from the restored `store.json`.
 
-A restored instance is complete apart from the search index: accounts,
-collections, links, and archives all come back, and the startup migrations are
-idempotent so the first boot after a restore behaves like any other.
-A backup taken below `2.17.0:2` still holds the `search` volume, and restores it.
-A backup taken below `2.16.3:0` holds a MeiliSearch 1.12 index, which the
-version migration discards; Linkwarden's worker then rebuilds it from the
-database, so search is incomplete until that finishes.
+Take a new backup after updating from `2.17.0:1` or earlier. StartOS runs the
+restore code stored in the backup. Older versions stop before importing the
+dump when they try to create the default `postgres` database a second time.
 
 ## Limitations and Differences
 

@@ -4,15 +4,15 @@ export const current = VersionInfo.of({
   version: '2.17.0:2',
   releaseNotes: {
     en_US:
-      'Backups no longer include the search index, which makes them smaller. After a restore, Linkwarden rebuilds the index from your saved links, so search results may be incomplete for a while.',
+      'Fixes backup restore. Take a new backup after updating. Backups are smaller because they no longer include the search index. After a restore, search results may be incomplete until Linkwarden rebuilds the index.',
     es_ES:
-      'Las copias de seguridad ya no incluyen el índice de búsqueda, por lo que ocupan menos. Tras una restauración, Linkwarden reconstruye el índice a partir de los enlaces guardados, así que los resultados de búsqueda pueden estar incompletos durante un tiempo.',
+      'Corrige un fallo al restaurar copias de seguridad. Crea una nueva copia después de actualizar. Las copias ocupan menos porque ya no incluyen el índice de búsqueda. Tras una restauración, los resultados pueden estar incompletos hasta que Linkwarden reconstruya el índice.',
     de_DE:
-      'Backups enthalten den Suchindex nicht mehr und werden dadurch kleiner. Nach einer Wiederherstellung baut Linkwarden den Index aus den gespeicherten Links neu auf, daher können Suchergebnisse eine Weile unvollständig sein.',
+      'Behebt einen Fehler beim Wiederherstellen von Backups. Erstelle nach dem Update ein neues Backup. Backups sind kleiner, da sie den Suchindex nicht mehr enthalten. Nach einer Wiederherstellung können die Suchergebnisse unvollständig sein, bis Linkwarden den Index neu aufgebaut hat.',
     pl_PL:
-      'Kopie zapasowe nie zawierają już indeksu wyszukiwania, dzięki czemu są mniejsze. Po przywróceniu Linkwarden odbudowuje indeks z zapisanych linków, więc wyniki wyszukiwania mogą być przez pewien czas niepełne.',
+      'Naprawia błąd przywracania kopii zapasowych. Po aktualizacji wykonaj nową kopię. Kopie są mniejsze, ponieważ nie zawierają już indeksu wyszukiwania. Po przywróceniu wyniki wyszukiwania mogą być niepełne, dopóki Linkwarden nie odbuduje indeksu.',
     fr_FR:
-      'Les sauvegardes n’incluent plus l’index de recherche, ce qui les rend plus légères. Après une restauration, Linkwarden reconstruit l’index à partir de vos liens enregistrés ; les résultats de recherche peuvent donc être incomplets pendant un moment.',
+      'Corrige un échec de restauration des sauvegardes. Effectuez une nouvelle sauvegarde après la mise à jour. Les sauvegardes sont plus légères, car elles ne contiennent plus l’index de recherche. Après une restauration, les résultats peuvent être incomplets jusqu’à ce que Linkwarden ait reconstruit l’index.',
   },
   migrations: {
     up: async ({ effects }) => {},

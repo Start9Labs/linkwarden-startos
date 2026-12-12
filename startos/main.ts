@@ -2,7 +2,15 @@ import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { storeJson } from './fileModels/store.json'
 import { primaryUrl } from './primaryUrl'
-import { adminUserId, databaseUrl, meiliPort, uiPort } from './utils'
+import {
+  adminUserId,
+  databaseUrl,
+  meiliPort,
+  pgConfig,
+  pgEnv,
+  pgMounts,
+  uiPort,
+} from './utils'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Linkwarden'))
@@ -33,13 +41,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   const pgSub = sdk.SubContainer.of(
     effects,
-    { imageId: 'postgres' },
-    sdk.Mounts.of().mountVolume({
-      volume: sdk.volumes.db,
-      subpath: null,
-      mountpoint: '/var/lib/postgresql',
-      readonly: false,
-    }),
+    { imageId: pgConfig.imageId },
+    pgMounts(),
     'postgres',
   )
   const meiliSub = sdk.SubContainer.of(
@@ -73,11 +76,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         subcontainer: pgSub,
         exec: {
           command: sdk.useEntrypoint(['-c', 'listen_addresses=127.0.0.1']),
-          env: {
-            POSTGRES_USER: 'postgres',
-            POSTGRES_PASSWORD: pgPassword,
-            POSTGRES_DB: 'postgres',
-          },
+          env: pgEnv(pgPassword),
         },
         ready: {
           display: null,
@@ -89,9 +88,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 '-h',
                 '127.0.0.1',
                 '-U',
-                'postgres',
+                pgConfig.user,
                 '-d',
-                'postgres',
+                pgConfig.database,
               ],
               { abort: signal },
             )

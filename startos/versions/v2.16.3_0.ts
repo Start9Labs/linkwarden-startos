@@ -1,5 +1,13 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
-import { resetSearchIndex } from '../searchIndex'
+import { existsSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import { sdk } from '../sdk'
+import {
+  clearLinkIndexVersionsSql,
+  pgConfig,
+  pgDataDir,
+  pgMounts,
+} from '../utils'
 
 export const v_2_16_3_0 = VersionInfo.of({
   version: '2.16.3:0',
@@ -52,8 +60,40 @@ Notes de version complètes : https://github.com/linkwarden/linkwarden/releases`
   },
   migrations: {
     up: async ({ effects }) => {
-      // MeiliSearch 1.13 can't open a 1.12 index; Linkwarden re-indexes links whose indexVersion is unset.
-      await resetSearchIndex(effects)
+      // MeiliSearch 1.13 can't open a 1.12 index.
+      const pgVersion = sdk.volumes[pgConfig.dbVolume].subpath(
+        `${pgConfig.pgdataPath}/PG_VERSION`,
+      )
+      if (existsSync(pgVersion)) {
+        await sdk.SubContainer.withTemp(
+          effects,
+          { imageId: pgConfig.imageId },
+          pgMounts(),
+          'reset-search-index',
+          (sub) =>
+            sub.execFail(
+              [
+                'postgres',
+                '--single',
+                '-j',
+                '-D',
+                pgDataDir,
+                '-c',
+                'exit_on_error=on',
+                pgConfig.database,
+              ],
+              {
+                user: pgConfig.user,
+                input: clearLinkIndexVersionsSql,
+                timeout: null,
+              },
+            ),
+        )
+      }
+      await rm(sdk.volumes.search.subpath('data.ms'), {
+        recursive: true,
+        force: true,
+      })
     },
     down: IMPOSSIBLE,
   },
