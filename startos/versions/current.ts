@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.17.0:1',
+  version: '2.17.0:2',
   releaseNotes: {
     en_US:
-      'Fixes a hang that could prevent Linkwarden from starting or stopping and could block updates and server restarts.',
+      'Fixes backup restore. Take a new backup after updating. Backups are smaller because they no longer include the search index. After a restore, search results may be incomplete until Linkwarden rebuilds the index.',
     es_ES:
-      'Corrige un fallo que podía impedir que Linkwarden se iniciara o se detuviera y bloquear las actualizaciones y los reinicios del servidor.',
+      'Corrige un fallo al restaurar copias de seguridad. Crea una nueva copia después de actualizar. Las copias ocupan menos porque ya no incluyen el índice de búsqueda. Tras una restauración, los resultados pueden estar incompletos hasta que Linkwarden reconstruya el índice.',
     de_DE:
-      'Behebt einen Hänger, der das Starten oder Stoppen von Linkwarden sowie Updates und Serverneustarts blockieren konnte.',
+      'Behebt einen Fehler beim Wiederherstellen von Backups. Erstelle nach dem Update ein neues Backup. Backups sind kleiner, da sie den Suchindex nicht mehr enthalten. Nach einer Wiederherstellung können die Suchergebnisse unvollständig sein, bis Linkwarden den Index neu aufgebaut hat.',
     pl_PL:
-      'Usunięto problem z zawieszaniem się Linkwarden przy uruchamianiu lub zatrzymywaniu. Mogło to blokować aktualizacje i ponowne uruchomienie serwera.',
+      'Naprawia błąd przywracania kopii zapasowych. Po aktualizacji wykonaj nową kopię. Kopie są mniejsze, ponieważ nie zawierają już indeksu wyszukiwania. Po przywróceniu wyniki wyszukiwania mogą być niepełne, dopóki Linkwarden nie odbuduje indeksu.',
     fr_FR:
-      'Corrige un blocage qui pouvait empêcher le démarrage ou l’arrêt de Linkwarden, ainsi que les mises à jour et les redémarrages du serveur.',
+      'Corrige un échec de restauration des sauvegardes. Effectuez une nouvelle sauvegarde après la mise à jour. Les sauvegardes sont plus légères, car elles ne contiennent plus l’index de recherche. Après une restauration, les résultats peuvent être incomplets jusqu’à ce que Linkwarden ait reconstruit l’index.',
   },
   migrations: {
     up: async ({ effects }) => {},

@@ -81,6 +81,14 @@ anyone else's password from Linkwarden's own user management.
 - **Reset Admin Password** — mints a new administrator password when you are
   locked out.
 
+## Backups
+
+After updating from `2.17.0:1` or earlier, take a new backup. The restore code
+stored in earlier backups stops before importing the database.
+
+Backups keep your links and archives, not the search index. After a restore,
+Linkwarden rebuilds the index. Search results may be incomplete until it finishes.
+
 ## Limitations
 
 - **Email is not configured.** Anything that would arrive by email — invitations,
