@@ -16,7 +16,5 @@ export const { createBackup, restoreInit } = sdk.setupBackups(async () =>
       if (!pw) throw new Error('No pgPassword found in store.json')
       return pw
     },
-  })
-    .addVolume('main')
-    .addVolume('search'),
+  }).addVolume('main'),
 )

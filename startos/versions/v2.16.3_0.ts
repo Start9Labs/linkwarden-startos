@@ -1,7 +1,5 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
-import { existsSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
-import { sdk } from '../sdk'
+import { resetSearchIndex } from '../searchIndex'
 
 export const v_2_16_3_0 = VersionInfo.of({
   version: '2.16.3:0',
@@ -55,39 +53,7 @@ Notes de version complètes : https://github.com/linkwarden/linkwarden/releases`
   migrations: {
     up: async ({ effects }) => {
       // MeiliSearch 1.13 can't open a 1.12 index; Linkwarden re-indexes links whose indexVersion is unset.
-      if (existsSync(sdk.volumes.db.subpath('data/PG_VERSION')))
-        await sdk.SubContainer.withTemp(
-          effects,
-          { imageId: 'postgres' },
-          sdk.Mounts.of().mountVolume({
-            volume: sdk.volumes.db,
-            subpath: null,
-            mountpoint: '/var/lib/postgresql',
-            readonly: false,
-          }),
-          'reset-search-index',
-          (sub) =>
-            sub.execFail(
-              [
-                'postgres',
-                '--single',
-                '-D',
-                '/var/lib/postgresql/data',
-                '-c',
-                'exit_on_error=on',
-                'postgres',
-              ],
-              {
-                user: 'postgres',
-                input: 'UPDATE "Link" SET "indexVersion" = NULL',
-                timeout: null,
-              },
-            ),
-        )
-      await rm(sdk.volumes.search.subpath('data.ms'), {
-        recursive: true,
-        force: true,
-      })
+      await resetSearchIndex(effects)
     },
     down: IMPOSSIBLE,
   },

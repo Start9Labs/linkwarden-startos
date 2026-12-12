@@ -249,15 +249,21 @@ Mixed, because one of the three volumes is a live database.
   against the cluster and captures the dump; the cluster's files are never in
   the backup. A restore reconstructs the database by starting Postgres and
   replaying it.
-- **`main` and `search` are copied wholesale.** Archives, uploads,
-  `store.json`, and the search index.
+- **`main` is synced.** Archives, uploads, and `store.json`, copied
+  incrementally by rsync.
+- **`search` is left out.** The MeiliSearch index is derived from the database
+  and `main`. A restore starts with it empty and clears every link's
+  `indexVersion`, since Linkwarden's worker indexes only links whose
+  `indexVersion` is unset or stale. The worker then rebuilds the index, and
+  search is incomplete until that finishes.
 
 The database password needed for the dump is read lazily, so on restore it comes
 from the `store.json` that has just been restored rather than from a default.
 
-A restored instance is complete: accounts, collections, links, archives, and the
-search index all come back, and the startup migrations are idempotent so the
-first boot after a restore behaves like any other.
+A restored instance is complete apart from the search index: accounts,
+collections, links, and archives all come back, and the startup migrations are
+idempotent so the first boot after a restore behaves like any other.
+A backup taken below `2.17.0:2` still holds the `search` volume, and restores it.
 A backup taken below `2.16.3:0` holds a MeiliSearch 1.12 index, which the
 version migration discards; Linkwarden's worker then rebuilds it from the
 database, so search is incomplete until that finishes.
@@ -279,8 +285,6 @@ database, so search is incomplete until that finishes.
    `__Secure-`-prefixed cookies against an HTTPS `NEXTAUTH_URL`, so a sign-in
    attempted over plain HTTP against the container's own port succeeds with no
    session cookie set. Use the real interface address.
-6. **Archives are backed up in full.** The `main` volume is copied rather than
-   synced incrementally, so backup size tracks total archive size.
 
 ---
 

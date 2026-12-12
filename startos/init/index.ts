@@ -7,9 +7,11 @@ import { restoreInit } from '../backups'
 import { seedFiles } from './seedFiles'
 import { primaryUrlTask } from './primaryUrlTask'
 import { taskDisableRegistration } from './taskDisableRegistration'
+import { reindexOnRestore } from './reindexOnRestore'
 
 export const init = sdk.setupInit(
   restoreInit,
+  reindexOnRestore,
   versionGraph,
   setInterfaces,
   actions,
