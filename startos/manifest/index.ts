@@ -13,11 +13,7 @@ export const manifest = setupManifest({
   volumes: ['main', 'db', 'search'],
   images: {
     linkwarden: {
-      source: {
-        dockerBuild: {
-          buildArgs: { IMAGE: 'ghcr.io/linkwarden/linkwarden:v2.17.0' },
-        },
-      },
+      source: { dockerTag: 'ghcr.io/linkwarden/linkwarden:v2.18.0' },
       arch: ['x86_64', 'aarch64'],
     },
     postgres: {

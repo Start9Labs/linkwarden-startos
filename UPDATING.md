@@ -1,7 +1,6 @@
 # Updating the upstream version
 
-Three images are pinned by tag in `startos/manifest/index.ts`: linkwarden as
-the `IMAGE` build arg of the root `Dockerfile`, the other two under
+Three images are pinned by tag in `startos/manifest/index.ts`, under
 `images.<id>.source.dockerTag`. Linkwarden is the upstream this package tracks;
 the other two follow whatever upstream's Compose file ships.
 
@@ -26,7 +25,7 @@ the other two follow whatever upstream's Compose file ships.
 
 ### Applying the bump
 
-- Bump the `IMAGE` build arg in `startos/manifest/index.ts`.
+- Bump `images.linkwarden.source.dockerTag` in `startos/manifest/index.ts`.
 - Set `version` in `startos/versions/current.ts` to `<new version>:0` and
   rewrite `releaseNotes` in every locale.
 - Read the release notes for Prisma schema changes. The image applies migrations
@@ -35,8 +34,14 @@ the other two follow whatever upstream's Compose file ships.
 - Re-derive the image's command and environment expectations from its config
   (`docker buildx imagetools inspect ... --format '{{json .Image}}'`) and from
   upstream's `.env.sample`. In particular, confirm that the command still runs
-  the migrations before starting web and worker, and that `NEXTAUTH_URL` still
-  wants an origin with the `/api/v1/auth` suffix — `main.ts` builds it.
+  the migrations before starting web and worker, and that `NEXTAUTH_URL` and
+  `NEXTAUTH_SECRET` are still read — upstream documents `AUTH_URL` and
+  `AUTH_SECRET` and keeps these as older names for them.
+- Compare the script in `startos/actions/resetPassword.ts` with upstream's
+  `apps/web/pages/api/v1/auth/reset-password.ts` and
+  `apps/web/lib/api/revokeUserSessions.ts`. It writes through the image's own
+  Prisma client, which the typecheck cannot see, so a field upstream drops
+  breaks the action only when it runs.
 
 ## MeiliSearch
 
