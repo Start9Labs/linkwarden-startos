@@ -39,7 +39,7 @@ application needs to know about itself.
 
 ## Image and Container Runtime
 
-Three images, run as three daemons that share one network namespace. The application image is built through the root `Dockerfile`, a temporary layer that disables the emSign ECC Root CA - G3 and Comodo AAA roots in its CA store and sets `NODE_OPTIONS=--use-openssl-ca`; it comes out once upstream ships an image built on a fixed store. The other two are unmodified.
+Three images, run as three daemons that share one network namespace. All three are unmodified.
 
 | Property      | Value                                                                         |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -95,8 +95,9 @@ One model, holding what the application cannot generate for itself.
 
 Seeding runs on install only. The three secrets must not be regenerated on any
 other path: the `db` volume holds a cluster initialized with `pgPassword`, and
-`nextAuthSecret` signs every live session — a restore that minted new ones would
-lock the service out of its own data.
+`nextAuthSecret` signs web sessions and encrypts access tokens and app
+sessions — a restore that minted new ones would lock the service out of its own
+data.
 
 Everything the application reads is delivered as an environment variable
 assembled from those keys — `DATABASE_URL`, `MEILI_HOST`, `MEILI_MASTER_KEY`,
@@ -191,10 +192,10 @@ the form opens and preselecting a public domain (HTTPS first), else the
   configured there is no reset email, and Linkwarden has no CLI, so without this
   the account is unreachable.
 - **What it changes** — in one transaction through the application's own Prisma
-  client, the administrator's row gets a new bcrypt `password`, its
-  wrong-password counter (`passwordRetries`, `passwordRetryAt`) cleared and its
-  `sessionVersion` incremented, and every unrevoked `AccessToken` it owns is
-  marked revoked — the same as Linkwarden's own emailed password reset. The
+  client, the administrator's row gets a new bcrypt `password` and its
+  `sessionVersion` incremented, every `Session` it owns is deleted, and every
+  unrevoked `AccessToken` it owns is marked revoked — the same as Linkwarden's
+  own emailed password reset. The
   administrator is signed out of every browser, app and integration (browser
   extension, Floccus), which must sign in again. No other account is touched.
 - **Cost** — seconds, with no interruption. The service must be **running**,
@@ -272,10 +273,11 @@ dump when they try to create the default `postgres` database a second time.
    does not expose, so SSO cannot be completed from StartOS alone.
 3. **SMTP is not configured.** Email-based features — invitations, password
    reset by email — are unavailable. The **Reset Admin Password** action covers
-   the administrator; there is no self-service reset for anyone else.
+   the administrator. Nobody else's password can be reset: Linkwarden lets the
+   administrator add and delete accounts, not change them.
 4. **Archive storage is local only.** Upstream can offload archives to S3-compatible
    storage; this package always writes them to the `main` volume.
-5. **Sessions are bound to a secure origin.** NextAuth issues
+5. **Sessions are bound to a secure origin.** Linkwarden issues
    `__Secure-`-prefixed cookies against an HTTPS `NEXTAUTH_URL`, so a sign-in
    attempted over plain HTTP against the container's own port succeeds with no
    session cookie set. Use the real interface address.

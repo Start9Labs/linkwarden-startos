@@ -32,8 +32,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     )
   }
 
-  // The image sets NODE_ENV=production, under which NextAuth refuses to start
-  // without NEXTAUTH_URL — hence the loopback fallback.
+  // Loopback keeps NEXTAUTH_URL a valid origin while no address is available.
   const chosenOrigin =
     (await primaryUrl.bestUsable(effects).const()) ??
     `http://localhost:${uiPort}`

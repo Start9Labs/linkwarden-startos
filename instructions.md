@@ -67,8 +67,9 @@ It also signs the administrator out everywhere, so the mobile app, the browser
 extension and any other integration using an access token have to sign in
 again.
 
-This resets the administrator account only. As the administrator you can change
-anyone else's password from Linkwarden's own user management.
+This resets the administrator account only. Anyone else changes their own
+password from Linkwarden's settings while signed in, and there is no way to
+reset it for them if it is lost.
 
 ### Actions
 
